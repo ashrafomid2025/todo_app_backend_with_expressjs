@@ -37,4 +37,33 @@ app.delete("/todo/:todoId", async(req, res)=>{
    }
 })
 
-app.listen(3000);
+// headers:{ accept:} body:
+
+// post todo
+app.post("/todo", async (req, res)=>{
+  try{
+    
+  const {content, start_date} =  req.body;
+  const [result] = await pool.query("INSERT INTO todos(content,start_date) VALUES(?,?)",[content,start_date]);
+  if(result.affectedRows >0){
+    res.status(200).json({message: "One note inserted"})
+  }
+  console.log(content, start_date)  
+}
+  catch(err){
+    res.status(500).send(err.message);
+  }
+});
+
+app.put("/todo/:todoId", async (req, res)=>{
+   const id = req.params.todoId;
+   const {content, completed} = req.body;
+   const [result] =  await pool.query("UPDATE todos SET content =?, completed=? WHERE id =?", [content,completed,id])
+   if(result.affectedRows>0){
+      res.status(200).json({
+        "message": "One note updated"
+      })
+   }
+  })
+
+app.listen(3030);
